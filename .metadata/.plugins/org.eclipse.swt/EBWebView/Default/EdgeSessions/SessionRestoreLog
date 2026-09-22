@@ -1,0 +1,62 @@
+{"logTime": "0728/061300", "session": "START"}
+{"logTime": "0728/063026", "session": "END"}
+{"logTime": "0728/101514", "session": "START"}
+{"logTime": "0728/104921", "session": "END"}
+{"logTime": "0728/111124", "session": "START"}
+{"logTime": "0728/111401", "session": "END"}
+{"logTime": "0728/113102", "session": "START"}
+{"logTime": "0728/113128", "session": "END"}
+{"logTime": "0801/023056", "session": "START"}
+{"logTime": "0801/031851", "session": "END"}
+{"logTime": "0802/051104", "session": "START"}
+{"logTime": "0802/052438", "session": "END"}
+{"logTime": "0804/045910", "session": "START"}
+{"logTime": "0804/115631", "session": "END"}
+{"logTime": "0810/105915", "session": "START"}
+{"logTime": "0810/115953", "session": "END"}
+{"logTime": "0811/041733", "session": "START"}
+{"logTime": "0811/041733", "session": "END"}
+{"logTime": "0811/041742", "session": "START"}
+{"logTime": "0811/041742", "session": "END"}
+{"logTime": "0811/054603", "session": "START"}
+{"logTime": "0811/114116", "session": "END"}
+{"logTime": "0817/105508", "session": "START"}
+{"logTime": "0817/115214", "session": "END"}
+{"logTime": "0818/021923", "session": "START"}
+{"logTime": "0818/022100", "session": "END"}
+{"logTime": "0818/022100", "session": "START"}
+{"logTime": "0818/022110", "session": "END"}
+{"logTime": "0818/022110", "session": "START"}
+{"logTime": "0819/061644", "session": "END"}
+{"logTime": "0824/110036", "session": "START"}
+{"logTime": "0824/111607", "session": "END"}
+{"logTime": "0824/115046", "session": "START"}
+{"logTime": "0824/115058", "session": "END"}
+{"logTime": "0824/115059", "session": "START"}
+{"logTime": "0824/115105", "session": "END"}
+{"logTime": "0824/115105", "session": "START"}
+{"logTime": "0824/143302", "session": "END"}
+{"logTime": "0825/022718", "session": "START"}
+{"logTime": "0825/025632", "session": "END"}
+{"logTime": "0825/051203", "session": "START"}
+{"logTime": "0825/063601", "session": "END"}
+{"logTime": "0831/111212", "session": "START"}
+{"logTime": "0831/115819", "session": "END"}
+{"logTime": "0901/045036", "session": "START"}
+{"logTime": "0901/071238", "session": "END"}
+{"logTime": "0915/045258", "session": "START"}
+{"logTime": "0915/045258", "level": "INFO", "location": "chrome\\browser\\sessions\\session_service_log.cc:326 EdgeLogSessionServiceMessage", "message": "SessionServiceEvent: kStart - {\r\n   \"crashed\": false,\r\n   \"type\": 0\r\n}\r\n"}
+{"logTime": "0915/051549", "session": "END"}
+{"logTime": "0915/051627", "session": "START"}
+{"logTime": "0915/051627", "level": "INFO", "location": "chrome\\browser\\sessions\\session_service_log.cc:326 EdgeLogSessionServiceMessage", "message": "SessionServiceEvent: kStart - {\r\n   \"crashed\": false,\r\n   \"type\": 0\r\n}\r\n"}
+{"logTime": "0915/051649", "session": "END"}
+{"logTime": "0915/051723", "session": "START"}
+{"logTime": "0915/051723", "level": "INFO", "location": "chrome\\browser\\sessions\\session_service_log.cc:326 EdgeLogSessionServiceMessage", "message": "SessionServiceEvent: kStart - {\r\n   \"crashed\": false,\r\n   \"type\": 0\r\n}\r\n"}
+{"logTime": "0920/052331", "session": "START"}
+{"logTime": "0920/052331", "level": "INFO", "location": "chrome\\browser\\sessions\\session_service_log.cc:326 EdgeLogSessionServiceMessage", "message": "SessionServiceEvent: kStart - {\r\n   \"crashed\": false,\r\n   \"type\": 0\r\n}\r\n"}
+{"logTime": "0920/061602", "session": "END"}
+{"logTime": "0921/042439", "session": "START"}
+{"logTime": "0921/042439", "level": "INFO", "location": "chrome\\browser\\sessions\\session_service_log.cc:326 EdgeLogSessionServiceMessage", "message": "SessionServiceEvent: kStart - {\r\n   \"crashed\": false,\r\n   \"type\": 0\r\n}\r\n"}
+{"logTime": "0921/102636", "session": "END"}
+{"logTime": "0922/060411", "session": "START"}
+{"logTime": "0922/060411", "level": "INFO", "location": "chrome\\browser\\sessions\\session_service_log.cc:326 EdgeLogSessionServiceMessage", "message": "SessionServiceEvent: kStart - {\r\n   \"crashed\": false,\r\n   \"type\": 0\r\n}\r\n"}

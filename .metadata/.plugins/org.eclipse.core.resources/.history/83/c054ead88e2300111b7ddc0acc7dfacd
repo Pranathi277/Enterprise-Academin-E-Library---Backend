@@ -1,0 +1,2 @@
+spring.application.name=skill9-global-exception
+server.port=8080

@@ -1,0 +1,23 @@
+package service;
+
+import org.springframework.stereotype.Service;
+
+import com.example.skill9.exception.StudentNotFoundException;
+import com.example.skill9.model.Student;
+
+@Service
+public class StudentService {
+
+    public Student getStudentById(int id) {
+
+        if (id == 1) {
+            return new Student(1, "Pranu", "CSE");
+        } else {
+            throw new StudentNotFoundException("Student with ID " + id + " not found");
+        }
+    }
+}package service;
+
+public class StudentService {
+
+}

@@ -1,0 +1,5 @@
+package com.library.fine.config;
+
+public class SecurityConfig {
+
+}
