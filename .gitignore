@@ -1,4 +1,7 @@
-.metadata/ 
-target/ 
-.classpath 
-.project 
+.metadata/
+.metadata.zip
+target/
+.classpath
+.project
+frontend/node_modules/
+frontend/dist/

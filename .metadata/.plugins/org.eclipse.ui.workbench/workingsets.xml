@@ -2,5 +2,9 @@
 <workingSetManager>
 <workingSet editPageId="org.eclipse.jdt.internal.ui.DynamicSourcesWorkingSet" factoryID="org.eclipse.ui.internal.WorkingSetFactory" id="1765248636599_0" label="Java Main Sources" name="Java Main Sources"/>
 <workingSet editPageId="org.eclipse.jdt.internal.ui.DynamicSourcesWorkingSet" factoryID="org.eclipse.ui.internal.WorkingSetFactory" id="1765248636636_1" label="Java Test Sources" name="Java Test Sources"/>
+<workingSet editPageId="org.eclipse.ui.resourceWorkingSetPage" factoryID="org.eclipse.ui.internal.WorkingSetFactory" id="1790320610574_3" label="movie-ticket-booking-system" name="movie-ticket-booking-system">
+<item factoryID="org.eclipse.ui.internal.model.ResourceFactory" path="/movie-ticket-booking-system" type="4"/>
+<item factoryID="org.eclipse.ui.internal.model.ResourceFactory" path="/movie-service" type="4"/>
+</workingSet>
 <workingSet aggregate="true" factoryID="org.eclipse.ui.internal.WorkingSetFactory" id="1765248647845_2" label="Window Working Set" name="Aggregate for window 1765248647843"/>
 </workingSetManager>

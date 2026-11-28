@@ -4,35 +4,71 @@ import java.nio.charset.StandardCharsets;
 
 import javax.crypto.SecretKey;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
+import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.ExpiredJwtException;
+import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
 
 @Component
 public class JwtUtil {
 
-    private final String SECRET =
-            "MySecretKeyForJWTAuthentication12345678901234567890";
+    private final SecretKey key;
 
-    private final SecretKey key =
-            Keys.hmacShaKeyFor(SECRET.getBytes(StandardCharsets.UTF_8));
+    public JwtUtil(
+            @Value("${jwt.secret:MySecretKeyForJWTAuthentication12345678901234567890}") String secret) {
+        this.key = Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
+    }
 
-    public String extractUsername(String token) {
+    public Claims parseClaims(String token) {
         return Jwts.parser()
                 .verifyWith(key)
                 .build()
                 .parseSignedClaims(token)
-                .getPayload()
-                .getSubject();
+                .getPayload();
+    }
+
+    public String extractUsername(String token) {
+        return parseClaims(token).getSubject();
+    }
+
+    public String extractRole(String token) {
+        try {
+            return parseClaims(token).get("role", String.class);
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    public Long extractUserId(String token) {
+        try {
+            Number id = parseClaims(token).get("userId", Number.class);
+            return id != null ? id.longValue() : null;
+        } catch (Exception e) {
+            return null;
+        }
     }
 
     public boolean validateToken(String token) {
         try {
-            extractUsername(token);
+            parseClaims(token);
             return true;
-        } catch (Exception e) {
+        } catch (JwtException | IllegalArgumentException e) {
             return false;
+        }
+    }
+
+    public String getValidationError(String token) {
+        try {
+            parseClaims(token);
+            return null;
+        } catch (ExpiredJwtException e) {
+            return "JWT token has expired. Please login again.";
+        } catch (JwtException | IllegalArgumentException e) {
+            return "Invalid JWT token signature or format.";
         }
     }
 }

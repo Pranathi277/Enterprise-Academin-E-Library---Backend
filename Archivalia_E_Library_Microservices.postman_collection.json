@@ -1,0 +1,638 @@
+{
+	"info": {
+		"_postman_id": "a9103c80-e04f-4a7b-a249-ps038archivalia",
+		"name": "PS038 - Archivalia Enterprise Digital Library Microservices",
+		"description": "Comprehensive Postman Collection for 24SDCS03A - SOA Programming and Microservices (Cluster 2 - Internal Review - 1).\nTeam: PS38-S-54-04 (Indla Suvarna Pranathi, Kallam Tanmayi, Maddukuri Nakshatra)\n\nAll requests route through Spring Cloud API Gateway on Port 8080.\nJWT Bearer token is automatically captured from Login requests and populated across all secured microservice endpoints.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "1. Authentication Service [Port 8090 via Gateway 8080]",
+			"item": [
+				{
+					"name": "1.1 Login as Admin (Get ADMIN Token)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"if (jsonData.token) {",
+									"    pm.collectionVariables.set('admin_token', jsonData.token);",
+									"    pm.collectionVariables.set('token', jsonData.token);",
+									"    console.log('Admin token saved successfully');",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"username\": \"admin\",\n  \"password\": \"admin123\"\n}"
+						},
+						"url": {
+							"raw": "http://localhost:8080/auth/login",
+							"protocol": "http",
+							"host": ["localhost"],
+							"port": "8080",
+							"path": ["auth", "login"]
+						},
+						"description": "Authenticates the Admin user and returns a 24-hour signed HMAC-SHA JWT token with ROLE_ADMIN."
+					}
+				},
+				{
+					"name": "1.2 Login as Student (Get USER Token)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"if (jsonData.token) {",
+									"    pm.collectionVariables.set('student_token', jsonData.token);",
+									"    pm.collectionVariables.set('token', jsonData.token);",
+									"    console.log('Student token saved successfully');",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"username\": \"student\",\n  \"password\": \"student123\"\n}"
+						},
+						"url": {
+							"raw": "http://localhost:8080/auth/login",
+							"protocol": "http",
+							"host": ["localhost"],
+							"port": "8080",
+							"path": ["auth", "login"]
+						},
+						"description": "Authenticates a Student user and returns a signed JWT token with ROLE_USER."
+					}
+				},
+				{
+					"name": "1.3 Register New User (Dynamic Registration)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"username\": \"scholar_user\",\n  \"password\": \"scholar123\",\n  \"role\": \"USER\"\n}"
+						},
+						"url": {
+							"raw": "http://localhost:8080/auth/register",
+							"protocol": "http",
+							"host": ["localhost"],
+							"port": "8080",
+							"path": ["auth", "register"]
+						},
+						"description": "Registers a new institutional user with BCrypt hashed password and unique username constraint."
+					}
+				},
+				{
+					"name": "1.4 Validate JWT Token",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:8080/auth/validate?token={{token}}",
+							"protocol": "http",
+							"host": ["localhost"],
+							"port": "8080",
+							"path": ["auth", "validate"],
+							"query": [
+								{
+									"key": "token",
+									"value": "{{token}}"
+								}
+							]
+						},
+						"description": "Validates signature and expiration of JWT, returning verified username and role."
+					}
+				},
+				{
+					"name": "1.5 Get Current User Profile (/auth/me)",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "http://localhost:8080/auth/me",
+							"protocol": "http",
+							"host": ["localhost"],
+							"port": "8080",
+							"path": ["auth", "me"]
+						},
+						"description": "Returns the authenticated user's profile."
+					}
+				},
+				{
+					"name": "1.6 List All Users (Admin Only RBAC)",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{admin_token}}"
+							}
+						],
+						"url": {
+							"raw": "http://localhost:8080/auth/users",
+							"protocol": "http",
+							"host": ["localhost"],
+							"port": "8080",
+							"path": ["auth", "users"]
+						},
+						"description": "Lists all registered accounts (ROLE_ADMIN required)."
+					}
+				}
+			]
+		},
+		{
+			"name": "2. Digital Asset Catalog Service [Port 8081 via Gateway 8080]",
+			"item": [
+				{
+					"name": "2.1 Get All Books (Catalog View)",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "http://localhost:8080/books",
+							"protocol": "http",
+							"host": ["localhost"],
+							"port": "8080",
+							"path": ["books"]
+						},
+						"description": "Retrieves the full digital catalog with real-time copy availability counts."
+					}
+				},
+				{
+					"name": "2.2 Search Books by Keyword",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "http://localhost:8080/books/search?keyword=Java",
+							"protocol": "http",
+							"host": ["localhost"],
+							"port": "8080",
+							"path": ["books", "search"],
+							"query": [
+								{
+									"key": "keyword",
+									"value": "Java"
+								}
+							]
+						},
+						"description": "Keyword search across title and author fields using case-insensitive matching."
+					}
+				},
+				{
+					"name": "2.3 Get Book by ID",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "http://localhost:8080/books/1",
+							"protocol": "http",
+							"host": ["localhost"],
+							"port": "8080",
+							"path": ["books", "1"]
+						},
+						"description": "Fetches metadata and copy count for a single book ID."
+					}
+				},
+				{
+					"name": "2.4 Add Digital Book (Admin Only RBAC + Dynamic Stock Merge)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{admin_token}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"title\": \"Cloud Native Architectures\",\n  \"author\": \"Martin Fowler\",\n  \"availableCopies\": 6\n}"
+						},
+						"url": {
+							"raw": "http://localhost:8080/books",
+							"protocol": "http",
+							"host": ["localhost"],
+							"port": "8080",
+							"path": ["books"]
+						},
+						"description": "Catalogs a new book. If title and author match an existing entry, copies are dynamically merged to prevent duplicates."
+					}
+				},
+				{
+					"name": "2.5 Update Book Details (Admin Only RBAC)",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{admin_token}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"title\": \"Java Programming\",\n  \"author\": \"James Gosling\",\n  \"availableCopies\": 10\n}"
+						},
+						"url": {
+							"raw": "http://localhost:8080/books/1",
+							"protocol": "http",
+							"host": ["localhost"],
+							"port": "8080",
+							"path": ["books", "1"]
+						},
+						"description": "Updates metadata or manual inventory adjustments."
+					}
+				},
+				{
+					"name": "2.6 Delete Book (Admin Only RBAC)",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{admin_token}}"
+							}
+						],
+						"url": {
+							"raw": "http://localhost:8080/books/12",
+							"protocol": "http",
+							"host": ["localhost"],
+							"port": "8080",
+							"path": ["books", "12"]
+						},
+						"description": "Deletes a book from the catalog. Strictly reserved for ROLE_ADMIN."
+					}
+				}
+			]
+		},
+		{
+			"name": "3. Borrowing Lifecycle Service [Port 8082 via Gateway 8080]",
+			"item": [
+				{
+					"name": "3.1 Borrow a Book (Checks Stock & Prevents Active Duplicates)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"if (jsonData.borrowId) {",
+									"    pm.collectionVariables.set('active_borrow_id', jsonData.borrowId);",
+									"    console.log('Active borrow ID saved: ' + jsonData.borrowId);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "http://localhost:8080/borrows?userId=6&bookId=1",
+							"protocol": "http",
+							"host": ["localhost"],
+							"port": "8080",
+							"path": ["borrows"],
+							"query": [
+								{
+									"key": "userId",
+									"value": "6"
+								},
+								{
+									"key": "bookId",
+									"value": "1"
+								}
+							]
+						},
+						"description": "Checks book stock via Eureka RestClient, decrements available copies, and prevents duplicate active loans."
+					}
+				},
+				{
+					"name": "3.2 Get All Active and Past Borrows",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "http://localhost:8080/borrows",
+							"protocol": "http",
+							"host": ["localhost"],
+							"port": "8080",
+							"path": ["borrows"]
+						},
+						"description": "Lists all circulation transactions across all institutional users."
+					}
+				},
+				{
+					"name": "3.3 Get Borrow Record by ID",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "http://localhost:8080/borrows/{{active_borrow_id}}",
+							"protocol": "http",
+							"host": ["localhost"],
+							"port": "8080",
+							"path": ["borrows", "{{active_borrow_id}}"]
+						},
+						"description": "Fetches a specific loan record by ID."
+					}
+				},
+				{
+					"name": "3.4 Return Book (Restocks Inventory & Auto-Assesses Fine)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "http://localhost:8080/borrows/{{active_borrow_id}}/return",
+							"protocol": "http",
+							"host": ["localhost"],
+							"port": "8080",
+							"path": ["borrows", "{{active_borrow_id}}", "return"]
+						},
+						"description": "Marks loan returned, increments book inventory in book-service, and calls fine-service to assess late penalties."
+					}
+				}
+			]
+		},
+		{
+			"name": "4. Automated Fine Assessment Service [Port 8083 via Gateway 8080]",
+			"item": [
+				{
+					"name": "4.1 Calculate Fine (Automatic Overdue Penalty Engine)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "http://localhost:8080/fines/calculate?borrowId=88&issueDate=2026-09-01&returnDate=2026-09-20",
+							"protocol": "http",
+							"host": ["localhost"],
+							"port": "8080",
+							"path": ["fines", "calculate"],
+							"query": [
+								{
+									"key": "borrowId",
+									"value": "88"
+								},
+								{
+									"key": "issueDate",
+									"value": "2026-09-01"
+								},
+								{
+									"key": "returnDate",
+									"value": "2026-09-20"
+								}
+							]
+						},
+						"description": "Calculates late return fine based on 7-day threshold and $10/day penalty. Upserts ledger to prevent duplicate records."
+					}
+				},
+				{
+					"name": "4.2 Get All Fine Ledger Records",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "http://localhost:8080/fines",
+							"protocol": "http",
+							"host": ["localhost"],
+							"port": "8080",
+							"path": ["fines"]
+						},
+						"description": "Lists all fines with status (NO FINE, UNPAID, PAID)."
+					}
+				},
+				{
+					"name": "4.3 Get Fines by Borrow ID",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "http://localhost:8080/fines/borrow/88",
+							"protocol": "http",
+							"host": ["localhost"],
+							"port": "8080",
+							"path": ["fines", "borrow", "88"]
+						},
+						"description": "Retrieves fine assessment for a specific borrow loan ID."
+					}
+				},
+				{
+					"name": "4.4 Settle / Pay Fine",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "http://localhost:8080/fines/13/pay",
+							"protocol": "http",
+							"host": ["localhost"],
+							"port": "8080",
+							"path": ["fines", "13", "pay"]
+						},
+						"description": "Settles an unpaid fine, transitioning its status to PAID."
+					}
+				},
+				{
+					"name": "4.5 Get Fine Ledger Summary (Admin Only RBAC)",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{admin_token}}"
+							}
+						],
+						"url": {
+							"raw": "http://localhost:8080/fines/summary",
+							"protocol": "http",
+							"host": ["localhost"],
+							"port": "8080",
+							"path": ["fines", "summary"]
+						},
+						"description": "Returns aggregate fine counts and revenue statistics (ROLE_ADMIN required)."
+					}
+				},
+				{
+					"name": "4.6 Waive Unpaid Fine (Admin Only RBAC)",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{admin_token}}"
+							}
+						],
+						"url": {
+							"raw": "http://localhost:8080/fines/13/waive",
+							"protocol": "http",
+							"host": ["localhost"],
+							"port": "8080",
+							"path": ["fines", "13", "waive"]
+						},
+						"description": "Waives an unpaid fine (ROLE_ADMIN required)."
+					}
+				}
+			]
+		},
+		{
+			"name": "5. Security & RBAC Verification (Mentor Demonstration)",
+			"item": [
+				{
+					"name": "5.1 Unauthenticated Request (Expects 401 Unauthorized)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:8080/books",
+							"protocol": "http",
+							"host": ["localhost"],
+							"port": "8080",
+							"path": ["books"]
+						},
+						"description": "Verifies that accessing a protected endpoint without an Authorization header returns HTTP 401 Unauthorized with descriptive JSON."
+					}
+				},
+				{
+					"name": "5.2 Student Attempting Admin Deletion (Expects 403 Forbidden)",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{student_token}}"
+							}
+						],
+						"url": {
+							"raw": "http://localhost:8080/books/1",
+							"protocol": "http",
+							"host": ["localhost"],
+							"port": "8080",
+							"path": ["books", "1"]
+						},
+						"description": "Verifies Role-Based Access Control: A user with ROLE_USER attempting an ADMIN-only DELETE operation is rejected with HTTP 403 Forbidden."
+					}
+				}
+			]
+		}
+	],
+	"variable": [
+		{
+			"key": "token",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "admin_token",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "student_token",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "active_borrow_id",
+			"value": "8",
+			"type": "string"
+		}
+	]
+}

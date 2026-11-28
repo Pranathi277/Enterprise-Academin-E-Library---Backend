@@ -4,18 +4,25 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
 
 @Entity
+@Table(name = "book")
 public class Book {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long bookId;
 
+    @NotBlank(message = "Book title is required")
     private String title;
 
+    @NotBlank(message = "Book author is required")
     private String author;
 
+    @Min(value = 0, message = "Available copies cannot be negative")
     private int availableCopies;
 
     public Book() {

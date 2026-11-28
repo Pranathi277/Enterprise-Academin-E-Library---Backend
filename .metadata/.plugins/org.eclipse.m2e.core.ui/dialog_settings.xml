@@ -90,6 +90,8 @@
 	</section>
 	<section name="MavenProjectImportWizardPage">
 		<list key="rootDirectory">
+			<item value="C:\FSAD\movie-ticket-booking-system"/>
+			<item value="C:\FSAD\movie-ticket-booking-system\booking-service"/>
 			<item value="C:\Users\ASUS\Documents\workspace-spring-tools-for-eclipse-4.32.2.RELEASE\Experiment5\Experiment5"/>
 			<item value="C:\Users\ASUS\Documents\workspace-spring-tools-for-eclipse-4.32.2.RELEASE\BankingApplication"/>
 			<item value="C:\Users\ASUS\Documents\workspace-spring-tools-for-eclipse-4.32.2.RELEASE\Registration\Registration"/>
