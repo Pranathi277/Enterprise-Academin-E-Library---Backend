@@ -127,12 +127,10 @@ export function Layout() {
 
   return (
     <div className="min-h-screen flex bg-gradient-to-br from-slate-50 via-indigo-50/40 to-amber-50/30">
-      {/* Desktop Sidebar */}
       <aside className="hidden lg:block w-68 shrink-0 sticky top-0 h-screen">
         {sidebarContent}
       </aside>
 
-      {/* Mobile Drawer */}
       {mobileOpen && (
         <div className="fixed inset-0 z-40 lg:hidden flex">
           <div className="fixed inset-0 bg-slate-950/60 backdrop-blur-xs" onClick={() => setMobileOpen(false)} />
@@ -148,7 +146,6 @@ export function Layout() {
         </div>
       )}
 
-      {/* Main Content */}
       <div className="flex-1 flex flex-col min-w-0">
         <header className="sticky top-0 z-20 flex items-center justify-between border-b border-indigo-100 bg-white/85 backdrop-blur-md px-4 lg:px-8 h-16">
           <div className="flex items-center gap-3">

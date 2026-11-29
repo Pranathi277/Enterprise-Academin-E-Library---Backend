@@ -33,7 +33,8 @@ public class JwtGatewayFilter implements GlobalFilter, Ordered {
             "/auth/login",
             "/auth/register",
             "/auth/validate",
-            "/actuator"
+            "/actuator",
+            "/gateway/services"
     );
 
     private final SecretKey key;

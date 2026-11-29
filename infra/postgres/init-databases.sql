@@ -1,0 +1,4 @@
+CREATE DATABASE auth_db;
+CREATE DATABASE book_db;
+CREATE DATABASE borrow_db;
+CREATE DATABASE fine_db;

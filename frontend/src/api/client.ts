@@ -1,7 +1,12 @@
-import type { AuthResponse, Book, Borrow, Fine, FineSummary, User } from '../types';
+import type { AuthResponse, Book, Borrow, Fine, FineSummary, GatewayRegistryStatus, Reservation, User } from '../types';
 
 export const API_BASE_URL =
-  import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080';
+  import.meta.env.VITE_API_BASE_URL ||
+  (typeof window !== 'undefined' &&
+  window.location.hostname !== 'localhost' &&
+  window.location.hostname !== '127.0.0.1'
+    ? '/api'
+    : 'http://localhost:8080');
 
 export class ApiError extends Error {
   status: number;
@@ -121,6 +126,23 @@ export const borrowApi = {
     request<Borrow>(`/borrows?userId=${userId}&bookId=${bookId}`, { method: 'POST' }),
   returnBook: (borrowId: number) =>
     request<Borrow>(`/borrows/${borrowId}/return`, { method: 'POST' }),
+  renewBook: (borrowId: number) =>
+    request<Borrow>(`/borrows/${borrowId}/renew`, { method: 'POST' }),
+};
+
+export const reservationApi = {
+  getAll: () => request<Reservation[]>('/reservations'),
+  getByUser: (userId: number) => request<Reservation[]>(`/reservations/user/${userId}`),
+  getBookWaitlist: (bookId: number) =>
+    request<{ bookId: number; queueLength: number; queue: Reservation[] }>(`/reservations/book/${bookId}`),
+  create: (userId: number, bookId: number) =>
+    request<Reservation>(`/reservations?userId=${userId}&bookId=${bookId}`, { method: 'POST' }),
+  claim: (reservationId: number) =>
+    request<{ reservation: Reservation; borrow: Borrow }>(`/reservations/${reservationId}/claim`, {
+      method: 'POST',
+    }),
+  cancel: (reservationId: number) =>
+    request<Reservation>(`/reservations/${reservationId}`, { method: 'DELETE' }),
 };
 
 export const fineApi = {
@@ -144,6 +166,7 @@ export const fineApi = {
 
 export const gatewayApi = {
   health: () => request<{ status: string }>('/actuator/health', {}, true),
+  services: () => request<GatewayRegistryStatus>('/gateway/services', {}, true),
   rawProbe: async (path: string, method: string) => {
     const token = localStorage.getItem('elibrary_jwt_token');
     const res = await fetch(`${API_BASE_URL}${path}`, {

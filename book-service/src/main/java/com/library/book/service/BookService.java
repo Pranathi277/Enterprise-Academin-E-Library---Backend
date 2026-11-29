@@ -27,10 +27,25 @@ public class BookService {
         if (existing.isPresent()) {
             Book existingBook = existing.get();
             existingBook.setAvailableCopies(existingBook.getAvailableCopies() + book.getAvailableCopies());
+            if (book.getIsbn() != null && !book.getIsbn().isBlank()) {
+                existingBook.setIsbn(book.getIsbn().trim());
+            }
+            if (book.getCategory() != null && !book.getCategory().isBlank()) {
+                existingBook.setCategory(book.getCategory().trim());
+            }
+            if (book.getDigitalFormat() != null && !book.getDigitalFormat().isBlank()) {
+                existingBook.setDigitalFormat(book.getDigitalFormat().trim());
+            }
+            if (book.getPublicationYear() != null) {
+                existingBook.setPublicationYear(book.getPublicationYear());
+            }
             return bookRepository.save(existingBook);
         }
         book.setTitle(title);
         book.setAuthor(author);
+        if (book.getDigitalFormat() == null || book.getDigitalFormat().isBlank()) {
+            book.setDigitalFormat("PDF");
+        }
         return bookRepository.save(book);
     }
 
@@ -49,6 +64,18 @@ public class BookService {
         existingBook.setTitle(book.getTitle().trim());
         existingBook.setAuthor(book.getAuthor().trim());
         existingBook.setAvailableCopies(book.getAvailableCopies());
+        if (book.getIsbn() != null) {
+            existingBook.setIsbn(book.getIsbn().trim());
+        }
+        if (book.getCategory() != null) {
+            existingBook.setCategory(book.getCategory().trim());
+        }
+        if (book.getDigitalFormat() != null && !book.getDigitalFormat().isBlank()) {
+            existingBook.setDigitalFormat(book.getDigitalFormat().trim());
+        }
+        if (book.getPublicationYear() != null) {
+            existingBook.setPublicationYear(book.getPublicationYear());
+        }
         return bookRepository.save(existingBook);
     }
 

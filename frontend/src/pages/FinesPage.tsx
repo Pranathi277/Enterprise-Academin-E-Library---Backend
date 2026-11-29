@@ -138,7 +138,6 @@ export function FinesPage() {
         </div>
       )}
 
-      {/* Status Filter */}
       <div className="inline-flex rounded-xl bg-slate-200/70 p-1">
         {['ALL', 'UNPAID', 'PAID', 'WAIVED'].map((st) => (
           <button
@@ -153,7 +152,6 @@ export function FinesPage() {
         ))}
       </div>
 
-      {/* Ledger Table */}
       <div className="rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-xs">
         {loading ? (
           <div className="p-10 text-center text-sm text-slate-500">Loading fine ledger...</div>
@@ -235,7 +233,6 @@ export function FinesPage() {
         )}
       </div>
 
-      {/* Calculator Modal */}
       {calcOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4">
           <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">

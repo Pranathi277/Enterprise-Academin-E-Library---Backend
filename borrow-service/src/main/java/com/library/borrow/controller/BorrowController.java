@@ -54,4 +54,9 @@ public class BorrowController {
     public ResponseEntity<Borrow> returnBook(@PathVariable Long borrowId) {
         return ResponseEntity.ok(borrowService.returnBook(borrowId));
     }
+
+    @PostMapping("/{borrowId}/renew")
+    public ResponseEntity<Borrow> renewBook(@PathVariable Long borrowId) {
+        return ResponseEntity.ok(borrowService.renewBorrow(borrowId));
+    }
 }

@@ -30,6 +30,9 @@ public class ApiGatewayApplication {
                 .route("borrow-service-route", r -> r
                         .path("/borrows", "/borrows/**")
                         .uri("lb://borrow-service"))
+                .route("reservation-service-route", r -> r
+                        .path("/reservations", "/reservations/**")
+                        .uri("lb://borrow-service"))
                 .route("fine-service-route", r -> r
                         .path("/fines", "/fines/**")
                         .uri("lb://fine-service"))

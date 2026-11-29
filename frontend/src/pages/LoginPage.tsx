@@ -56,7 +56,6 @@ export function LoginPage() {
 
   return (
     <div className="min-h-screen grid lg:grid-cols-2 bg-gradient-to-br from-slate-950 via-indigo-950 to-slate-900">
-      {/* Editorial Left Panel */}
       <div className="relative hidden lg:flex flex-col justify-between p-12 text-white overflow-hidden">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,_rgba(99,102,241,0.28),_transparent_48%),radial-gradient(circle_at_bottom_right,_rgba(245,158,11,0.18),_transparent_45%)]" />
         <div className="relative z-10 flex items-center gap-3.5">
@@ -74,7 +73,7 @@ export function LoginPage() {
         <div className="relative z-10 max-w-lg space-y-6">
           <div className="inline-flex items-center gap-2 rounded-full border border-indigo-400/30 bg-indigo-900/50 px-3.5 py-1.5 text-xs text-amber-300">
             <Sparkles className="h-3.5 w-3.5" />
-            PS038 • Enterprise Academic E-Library & Circulation
+            PS038 • Enterprise Academic E-Library &amp; Circulation
           </div>
           <h1 className="font-display text-5xl leading-[1.08] text-white">
             Enterprise Academic E-Library &amp; Digital Resource Circulation.
@@ -107,7 +106,6 @@ export function LoginPage() {
         </p>
       </div>
 
-      {/* Auth Form Right Panel */}
       <div className="flex items-center justify-center bg-gradient-to-br from-slate-50 via-indigo-50/40 to-amber-50/30 p-6 sm:p-10">
         <div className="w-full max-w-md space-y-6">
           <div className="lg:hidden flex items-center gap-2.5 justify-center mb-2">
@@ -179,7 +177,7 @@ export function LoginPage() {
                   minLength={3}
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
-                  placeholder="e.g. admin or student"
+                  placeholder="Enter your username"
                   className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-600/15"
                 />
                 {fieldErrors.username && (

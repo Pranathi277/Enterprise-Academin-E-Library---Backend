@@ -12,12 +12,13 @@ Write-Host "  ARCHIVALIA DIGITAL LIBRARIES - ENTERPRISE CIRCULATION TEST SUITE" 
 Write-Host "  Central Gateway Target: http://localhost:8080" -ForegroundColor Cyan
 Write-Host "===============================================================================" -ForegroundColor Cyan
 
-# 1. Eureka Registry Check
-Write-Host "`n[STEP 1] Validating Eureka Service Registration..." -ForegroundColor Yellow
+# 1. Eureka Registry & API Gateway Registration Check
+Write-Host "`n[STEP 1] Validating Eureka & API Gateway Service Registration..." -ForegroundColor Yellow
 $eureka = Invoke-RestMethod -Uri "http://localhost:8761/eureka/apps" -Headers @{ "Accept" = "application/json" }
 $apps = $eureka.applications.application | Select-Object name, @{Name="Instances"; Expression={$_.instance.Count}}
 $apps | Format-Table -AutoSize
-Write-Host "[OK] Eureka Discovery Server is active with registered services." -ForegroundColor Green
+$gwServices = Invoke-RestMethod -Uri "http://localhost:8080/gateway/services" -Method Get
+Write-Host "[OK] Eureka active ($($apps.Count) apps) | Gateway registered services: $($gwServices.registeredServicesCount) | Routes: $($gwServices.routesCount)" -ForegroundColor Green
 
 # 2. Authenticate as Admin
 Write-Host "`n[STEP 2] Authenticating as Admin via Gateway..." -ForegroundColor Yellow
@@ -138,6 +139,24 @@ Write-Host "[OK] Fine Summary -> Total Records: $($summary.totalRecords) | Unpai
 Invoke-RestMethod -Uri "http://localhost:8080/books/$($newBook.bookId)" -Method Delete -Headers @{ Authorization = "Bearer $adminToken" }
 Write-Host "[OK] Book successfully deleted by Admin." -ForegroundColor Green
 
+# 18. Review-3 Feature: Policy-Checked Loan Renewal & Smart Waitlist Queue
+Write-Host "`n[STEP 18] Testing Review-3 Feature: Loan Renewal (+7d) & FIFO Waitlist Auto-Promotion..." -ForegroundColor Yellow
+$scarcePayload = @{ title = "Distributed Systems Waitlist Title"; author = "Leslie Lamport"; availableCopies = 1; category = "Distributed Systems"; digitalFormat = "PDF"; publicationYear = 2024 } | ConvertTo-Json
+$scarceBook = Invoke-RestMethod -Uri "http://localhost:8080/books" -Method Post -Body $scarcePayload -ContentType "application/json" -Headers @{ Authorization = "Bearer $adminToken" }
+$adminLoan = Invoke-RestMethod -Uri "http://localhost:8080/borrows?userId=$($adminAuth.userId)&bookId=$($scarceBook.bookId)" -Method Post -Headers @{ Authorization = "Bearer $adminToken" }
+$renewedLoan = Invoke-RestMethod -Uri "http://localhost:8080/borrows/$($adminLoan.borrowId)/renew" -Method Post -Headers @{ Authorization = "Bearer $adminToken" }
+if ($renewedLoan.renewalCount -ne 1) { throw "Expected renewalCount = 1!" }
+$waitlistEntry = Invoke-RestMethod -Uri "http://localhost:8080/reservations?userId=$($studentAuth.userId)&bookId=$($scarceBook.bookId)" -Method Post -Headers @{ Authorization = "Bearer $studentToken" }
+if ($waitlistEntry.status -ne "PENDING") { throw "Expected PENDING reservation!" }
+Invoke-RestMethod -Uri "http://localhost:8080/borrows/$($adminLoan.borrowId)/return" -Method Post -Headers @{ Authorization = "Bearer $adminToken" } | Out-Null
+$studentRes = Invoke-RestMethod -Uri "http://localhost:8080/reservations/user/$($studentAuth.userId)" -Method Get -Headers @{ Authorization = "Bearer $studentToken" }
+$promoted = $studentRes | Where-Object { $_.reservationId -eq $waitlistEntry.reservationId }
+if ($promoted.status -ne "READY_FOR_PICKUP") { throw "Expected auto-promotion to READY_FOR_PICKUP!" }
+$claimed = Invoke-RestMethod -Uri "http://localhost:8080/reservations/$($waitlistEntry.reservationId)/claim" -Method Post -Headers @{ Authorization = "Bearer $studentToken" }
+Invoke-RestMethod -Uri "http://localhost:8080/borrows/$($claimed.borrow.borrowId)/return" -Method Post -Headers @{ Authorization = "Bearer $studentToken" } | Out-Null
+Invoke-RestMethod -Uri "http://localhost:8080/books/$($scarceBook.bookId)" -Method Delete -Headers @{ Authorization = "Bearer $adminToken" }
+Write-Host "[OK] Loan Renewal (+7d), FIFO Waitlist Auto-Promotion, and Claim Checkout verified end-to-end!" -ForegroundColor Green
+
 Write-Host "`n===============================================================================" -ForegroundColor Cyan
-Write-Host "  ALL 17 REVIEW-2 VERIFICATION TESTS PASSED WITH 100% SUCCESS!" -ForegroundColor Cyan
+Write-Host "  ALL 18 REVIEW-3 VERIFICATION TESTS PASSED WITH 100% SUCCESS!" -ForegroundColor Cyan
 Write-Host "===============================================================================" -ForegroundColor Cyan

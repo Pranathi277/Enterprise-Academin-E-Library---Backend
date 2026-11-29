@@ -1,0 +1,7 @@
+aws_region         = "ap-south-1"
+project_name       = "archivalia-elibrary"
+environment        = "production"
+db_username        = "postgres"
+db_password        = "ChangeMeStrongPassword123!"
+jwt_secret         = "MySecretKeyForJWTAuthentication12345678901234567890"
+container_registry = "123456789012.dkr.ecr.ap-south-1.amazonaws.com/archivalia-elibrary"

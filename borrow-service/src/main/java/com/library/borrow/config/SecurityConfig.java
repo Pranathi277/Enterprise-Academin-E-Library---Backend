@@ -39,7 +39,7 @@ public class SecurityConfig {
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                 .requestMatchers("/error", "/actuator/health", "/actuator/info").permitAll()
-                .requestMatchers("/borrows", "/borrows/**").hasAnyRole("USER", "ADMIN")
+                .requestMatchers("/borrows", "/borrows/**", "/reservations", "/reservations/**").hasAnyRole("USER", "ADMIN")
                 .anyRequest().authenticated()
             )
 

@@ -30,11 +30,27 @@ class ApiGatewayApplicationTests {
     private RouteLocator routeLocator;
 
     @Test
-    void gatewayLoadsAllFourMicroserviceRoutes() {
+    void gatewayLoadsAllMicroserviceRoutes() {
         var routes = routeLocator.getRoutes().collectList().block();
         assertThat(routes).isNotNull();
         assertThat(routes).extracting(r -> r.getId())
-                .contains("auth-service-route", "book-service-route", "borrow-service-route", "fine-service-route");
+                .contains(
+                        "auth-service-route",
+                        "book-service-route",
+                        "borrow-service-route",
+                        "reservation-service-route",
+                        "fine-service-route");
+    }
+
+    @Test
+    void gatewayServicesEndpointReturnsRegistrySummary() {
+        webTestClient.get()
+                .uri("/gateway/services")
+                .exchange()
+                .expectStatus().isOk()
+                .expectBody()
+                .jsonPath("$.gatewayStatus").isEqualTo("UP")
+                .jsonPath("$.routesCount").isNumber();
     }
 
     @Test

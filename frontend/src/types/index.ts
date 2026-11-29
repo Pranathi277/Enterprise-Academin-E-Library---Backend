@@ -32,6 +32,10 @@ export interface Book {
   title: string;
   author: string;
   availableCopies: number;
+  isbn?: string | null;
+  category?: string | null;
+  digitalFormat?: string | null;
+  publicationYear?: number | null;
 }
 
 export interface Borrow {
@@ -39,7 +43,33 @@ export interface Borrow {
   userId: number;
   bookId: number;
   issueDate: string;
+  dueDate?: string | null;
   returnDate: string | null;
+  renewalCount?: number;
+}
+
+export interface Reservation {
+  reservationId: number;
+  userId: number;
+  bookId: number;
+  status: 'PENDING' | 'READY_FOR_PICKUP' | 'FULFILLED' | 'CANCELLED' | string;
+  createdAt: string;
+  readyAt?: string | null;
+  expiresAt?: string | null;
+  queuePosition?: number | null;
+}
+
+export interface GatewayRegistryStatus {
+  timestamp: string;
+  gatewayStatus: string;
+  registeredServicesCount: number;
+  registeredServices: {
+    serviceId: string;
+    instanceCount: number;
+    instances: { instanceId: string; host: string; port: number; uri: string }[];
+  }[];
+  routesCount: number;
+  routes: { routeId: string; uri: string; predicate: string }[];
 }
 
 export interface Fine {

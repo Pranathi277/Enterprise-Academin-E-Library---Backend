@@ -44,7 +44,6 @@ export function ProfilePage() {
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">
-        {/* Token Claims */}
         <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs space-y-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
@@ -89,7 +88,6 @@ export function ProfilePage() {
           </div>
         </div>
 
-        {/* Live RBAC Probe */}
         <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs space-y-4">
           <div className="flex items-center gap-2">
             <ShieldCheck className="h-5 w-5 text-emerald-600" />

@@ -14,7 +14,7 @@ import {
 } from 'lucide-react';
 import { bookApi, borrowApi, fineApi, gatewayApi } from '../api/client';
 import { useAuth } from '../context/AuthContext';
-import type { Book, Borrow, Fine } from '../types';
+import type { Book, Borrow, Fine, GatewayRegistryStatus } from '../types';
 
 export function DashboardPage() {
   const { user, isAdmin } = useAuth();
@@ -22,6 +22,7 @@ export function DashboardPage() {
   const [borrows, setBorrows] = useState<Borrow[]>([]);
   const [fines, setFines] = useState<Fine[]>([]);
   const [gatewayUp, setGatewayUp] = useState<boolean | null>(null);
+  const [registry, setRegistry] = useState<GatewayRegistryStatus | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -29,17 +30,19 @@ export function DashboardPage() {
 
     async function loadDashboard() {
       try {
-        const [booksData, borrowsData, finesData, health] = await Promise.all([
+        const [booksData, borrowsData, finesData, health, reg] = await Promise.all([
           bookApi.getAll(),
           isAdmin ? borrowApi.getAll() : user ? borrowApi.getByUser(user.id) : Promise.resolve([]),
           isAdmin ? fineApi.getAll() : user ? fineApi.getByUser(user.id) : Promise.resolve([]),
           isAdmin ? gatewayApi.health().catch(() => null) : Promise.resolve(null),
+          isAdmin ? gatewayApi.services().catch(() => null) : Promise.resolve(null),
         ]);
         if (!active) return;
         setBooks(booksData);
         setBorrows(borrowsData);
         setFines(finesData);
         setGatewayUp(health ? health.status === 'UP' : null);
+        setRegistry(reg);
       } finally {
         if (active) setLoading(false);
       }
@@ -61,7 +64,6 @@ export function DashboardPage() {
 
   return (
     <div className="space-y-8">
-      {/* Colored Executive Hero Banner */}
       <div
         className={`relative overflow-hidden rounded-3xl p-6 sm:p-8 text-white shadow-lg ${
           isAdmin
@@ -98,7 +100,6 @@ export function DashboardPage() {
         </div>
       </div>
 
-      {/* KPI Cards */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div className="rounded-2xl border border-indigo-100 border-t-4 border-t-indigo-600 bg-white p-5 shadow-xs hover:shadow-md transition-all">
           <div className="flex items-center justify-between">
@@ -161,7 +162,11 @@ export function DashboardPage() {
                 {gatewayUp === null ? 'Checking...' : gatewayUp ? 'Healthy' : 'Degraded'}
               </span>
             </div>
-            <p className="mt-1 text-xs text-emerald-700 font-medium">Eureka + 4 routed services</p>
+            <p className="mt-1 text-xs text-emerald-700 font-medium">
+              {registry
+                ? `${registry.registeredServicesCount} services • ${registry.routesCount} gateway routes`
+                : 'Eureka + 5 routed services'}
+            </p>
           </div>
         ) : (
           <div className="rounded-2xl border border-teal-100 border-t-4 border-t-teal-500 bg-white p-5 shadow-xs hover:shadow-md transition-all">
@@ -203,7 +208,6 @@ export function DashboardPage() {
         </div>
       )}
 
-      {/* Lower Section: Active Circulation + (Admin Service Mesh OR Scholar Circulation Policy) */}
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="lg:col-span-2 rounded-2xl border border-indigo-100 bg-white p-6 shadow-xs">
           <div className="flex items-center justify-between mb-4">

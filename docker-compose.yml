@@ -1,0 +1,175 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: elibrary-postgres
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-Pranathi@2024}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+      - ./infra/postgres/init-databases.sql:/docker-entrypoint-initdb.d/init-databases.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - elibrary-net
+
+  eureka-server:
+    build:
+      context: ./eureka-server
+    container_name: elibrary-eureka-server
+    ports:
+      - "8761:8761"
+    environment:
+      EUREKA_INSTANCE_HOSTNAME: eureka-server
+      EUREKA_URI: http://eureka-server:8761/eureka/
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:8761/actuator/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    networks:
+      - elibrary-net
+
+  auth-service:
+    build:
+      context: ./auth-service
+    container_name: elibrary-auth-service
+    ports:
+      - "8090:8090"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      eureka-server:
+        condition: service_healthy
+    environment:
+      EUREKA_URI: http://eureka-server:8761/eureka/
+      EUREKA_INSTANCE_HOSTNAME: auth-service
+      EUREKA_PREFER_IP: "true"
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/auth_db
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-postgres}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-Pranathi@2024}
+      JWT_SECRET: ${JWT_SECRET:-MySecretKeyForJWTAuthentication12345678901234567890}
+    networks:
+      - elibrary-net
+
+  book-service:
+    build:
+      context: ./book-service
+    container_name: elibrary-book-service
+    ports:
+      - "8081:8081"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      eureka-server:
+        condition: service_healthy
+    environment:
+      EUREKA_URI: http://eureka-server:8761/eureka/
+      EUREKA_INSTANCE_HOSTNAME: book-service
+      EUREKA_PREFER_IP: "true"
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/book_db
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-postgres}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-Pranathi@2024}
+      JWT_SECRET: ${JWT_SECRET:-MySecretKeyForJWTAuthentication12345678901234567890}
+    networks:
+      - elibrary-net
+
+  fine-service:
+    build:
+      context: ./fine-service
+    container_name: elibrary-fine-service
+    ports:
+      - "8083:8083"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      eureka-server:
+        condition: service_healthy
+    environment:
+      EUREKA_URI: http://eureka-server:8761/eureka/
+      EUREKA_INSTANCE_HOSTNAME: fine-service
+      EUREKA_PREFER_IP: "true"
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/fine_db
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-postgres}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-Pranathi@2024}
+      JWT_SECRET: ${JWT_SECRET:-MySecretKeyForJWTAuthentication12345678901234567890}
+    networks:
+      - elibrary-net
+
+  borrow-service:
+    build:
+      context: ./borrow-service
+    container_name: elibrary-borrow-service
+    ports:
+      - "8082:8082"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      eureka-server:
+        condition: service_healthy
+      book-service:
+        condition: service_started
+      fine-service:
+        condition: service_started
+    environment:
+      EUREKA_URI: http://eureka-server:8761/eureka/
+      EUREKA_INSTANCE_HOSTNAME: borrow-service
+      EUREKA_PREFER_IP: "true"
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/borrow_db
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-postgres}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-Pranathi@2024}
+      BOOK_SERVICE_URL: http://book-service
+      FINE_SERVICE_URL: http://fine-service
+      JWT_SECRET: ${JWT_SECRET:-MySecretKeyForJWTAuthentication12345678901234567890}
+    networks:
+      - elibrary-net
+
+  api-gateway:
+    build:
+      context: ./api-gateway
+    container_name: elibrary-api-gateway
+    ports:
+      - "8080:8080"
+    depends_on:
+      eureka-server:
+        condition: service_healthy
+      auth-service:
+        condition: service_started
+      book-service:
+        condition: service_started
+      borrow-service:
+        condition: service_started
+      fine-service:
+        condition: service_started
+    environment:
+      EUREKA_URI: http://eureka-server:8761/eureka/
+      EUREKA_INSTANCE_HOSTNAME: api-gateway
+      EUREKA_PREFER_IP: "true"
+      JWT_SECRET: ${JWT_SECRET:-MySecretKeyForJWTAuthentication12345678901234567890}
+    networks:
+      - elibrary-net
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_BASE_URL: /api
+    container_name: elibrary-frontend
+    ports:
+      - "80:80"
+    depends_on:
+      - api-gateway
+    networks:
+      - elibrary-net
+
+volumes:
+  pg_data:
+
+networks:
+  elibrary-net:
+    driver: bridge

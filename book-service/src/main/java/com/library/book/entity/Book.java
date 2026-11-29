@@ -25,6 +25,14 @@ public class Book {
     @Min(value = 0, message = "Available copies cannot be negative")
     private int availableCopies;
 
+    private String isbn;
+
+    private String category;
+
+    private String digitalFormat;
+
+    private Integer publicationYear;
+
     public Book() {
     }
 
@@ -32,6 +40,17 @@ public class Book {
         this.title = title;
         this.author = author;
         this.availableCopies = availableCopies;
+        this.digitalFormat = "PDF";
+    }
+
+    public Book(String title, String author, int availableCopies, String isbn, String category, String digitalFormat, Integer publicationYear) {
+        this.title = title;
+        this.author = author;
+        this.availableCopies = availableCopies;
+        this.isbn = isbn;
+        this.category = category;
+        this.digitalFormat = digitalFormat;
+        this.publicationYear = publicationYear;
     }
 
     public Long getBookId() {
@@ -64,5 +83,37 @@ public class Book {
 
     public void setAvailableCopies(int availableCopies) {
         this.availableCopies = availableCopies;
+    }
+
+    public String getIsbn() {
+        return isbn;
+    }
+
+    public void setIsbn(String isbn) {
+        this.isbn = isbn;
+    }
+
+    public String getCategory() {
+        return category;
+    }
+
+    public void setCategory(String category) {
+        this.category = category;
+    }
+
+    public String getDigitalFormat() {
+        return digitalFormat;
+    }
+
+    public void setDigitalFormat(String digitalFormat) {
+        this.digitalFormat = digitalFormat;
+    }
+
+    public Integer getPublicationYear() {
+        return publicationYear;
+    }
+
+    public void setPublicationYear(Integer publicationYear) {
+        this.publicationYear = publicationYear;
     }
 }

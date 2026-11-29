@@ -58,7 +58,7 @@ export function AdminPage() {
           ADMIN-ONLY CONTROL PLANE
         </p>
         <h1 className="text-4xl font-semibold text-slate-900 mt-1">
-          User Directory & System Governance
+          User Directory &amp; System Governance
         </h1>
         <p className="text-sm text-slate-500 mt-1">
           Protected by both React Role Guard and Spring Security <code className="text-xs">hasRole('ADMIN')</code>.
@@ -66,10 +66,9 @@ export function AdminPage() {
       </div>
 
       <div className="grid gap-6 lg:grid-cols-3">
-        {/* Provision User Form */}
         <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
           <div className="flex items-center gap-2 mb-4">
-            <UserPlus className="h-5 w-5 text-slate-700" />
+            <UserPlus className="h-5 w-5 text-indigo-600" />
             <h2 className="text-2xl font-semibold text-slate-900">Provision Account</h2>
           </div>
           <form onSubmit={handleCreateUser} className="space-y-3.5">
@@ -132,11 +131,10 @@ export function AdminPage() {
           </div>
         </div>
 
-        {/* Users Table */}
         <div className="lg:col-span-2 rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-xs">
           <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200">
             <div className="flex items-center gap-2">
-              <Users className="h-5 w-5 text-slate-700" />
+              <Users className="h-5 w-5 text-indigo-600" />
               <h2 className="text-2xl font-semibold text-slate-900">Registered Accounts</h2>
             </div>
             <span className="text-xs font-mono text-slate-500">{users.length} total</span>
